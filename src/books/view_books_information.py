@@ -1,27 +1,60 @@
-import os as o 
-import json as js 
-import time as ti 
+import os
+import json
 
-COLLECTION_FILE = o.path.join(o.path.dirname(__file__), "..", "data", "person_collectingbooks.json")
+COLLECTION_FILE = os.path.join(os.path.dirname(__file__), "..", "data", "person_collectingbooks.json")
 
-def view_books(user_id = None) : 
-    with open(COLLECTION_FILE , "r" , encoding="utf-8") as books_of_user : 
-        information_books = js.load(books_of_user)
 
-        if user_id not in information_books.keys() : 
-            print("u don't have any collecting books yet ! ")
-        else : 
+def clear_screen():
+    if os.name == "nt":
+        os.system("cls")
+    else:
+        os.system("clear")
 
-            for  ff,ii in enumerate(information_books[user_id]) :
-                print(f"{ff+1} -Title:{ii["title"]}\n Author : {ii["author"]}\nLanguage:{ii["language"]}\n")
-                if (ff + 1) % 2 == 0 and (ff + 1) < len(information_books[user_id]):
-                    input("Press Enter to see more books...")
-                    o.system("cls")  
-                    print("Your collection books (continued):\n-----------------------------------------")
 
-            
-        
+def view_books(user_id=None):
+    with open(COLLECTION_FILE, "r", encoding="utf-8") as books_file:
+        information_books = json.load(books_file)
 
-view_books(user_id="1")
+    if user_id not in information_books or len(information_books[user_id]) == 0:
+        print("You don't have any collected books yet!")
+        return []
 
-   
+    books = information_books[user_id]
+    books_per_page = 2
+    start = 0
+
+    while True:
+        clear_screen()
+
+        current_books = books[start : start + books_per_page]
+
+        for number, book in enumerate(current_books, start=start + 1):
+            print(
+                f"\nBook {number}\n"
+                f"ISBN     : {book['isbn']}\n"
+                f"Title    : {book['title']}\n"
+                f"Author   : {book['author']}\n"
+                f"Language : {book['language']}"
+            )
+
+        print(f"\nShowing books {start + 1} to {start + len(current_books)} of {len(books)}")
+
+        choice = input("\nPress Enter for next, 'b' to go back, or 'q' to stop: ").strip().lower()
+
+        if choice == "b":
+            if start == 0:
+                print("\nThere are no previous books!")
+                break
+            start -= books_per_page
+
+        elif choice == "q":
+            break
+
+        else:
+            if start + books_per_page >= len(books):
+                print("\nYou reached the end of your books!")
+                break
+            start += books_per_page
+
+    return books
+
